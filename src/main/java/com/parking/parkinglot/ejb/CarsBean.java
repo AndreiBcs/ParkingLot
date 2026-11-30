@@ -2,6 +2,7 @@ package com.parking.parkinglot.ejb;
 
 import com.parking.parkinglot.common.CarDto;
 import com.parking.parkinglot.entities.Car;
+import com.parking.parkinglot.entities.User;
 import jakarta.ejb.EJBException;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
@@ -9,6 +10,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -34,18 +36,73 @@ public class CarsBean {
         }
     }
 
-    private List<CarDto> copyCarsToDto(List<Car> cars){
-        List<CarDto> dtos = new ArrayList<>();
+    private List<CarDto> copyCarsToDto(List<Car> cars) {
+        return cars.stream()
+                .map(this::copyCarToDto)
+                .toList();
+    }
 
-        cars.forEach(c -> {
-            dtos.add(new CarDto(
-                    c.getId(),
-                    c.getParkingSpot(),
-                    c.getLicensePlate(),
-                    c.getOwner().getUsername()
-            ));
-        });
+    private CarDto copyCarToDto(Car car) {
+        return new CarDto(
+                car.getId(),
+                car.getParkingSpot(),
+                car.getLicensePlate(),
+                car.getOwner().getUsername()
+        );
+    }
 
-        return dtos;
+    public void createCar(String licensePlate, String parkingSpot, Long userId){
+        LOG.info("createCar");
+
+        Car car = new Car();
+        car.setLicensePlate(licensePlate);
+        car.setParkingSpot(parkingSpot);
+
+        User user = entityManager.find(User.class, userId);
+
+        if (user == null) {
+            throw new IllegalArgumentException("Owner not found.");
+        }
+
+        user.getCars().add(car);
+        car.setOwner(user);
+
+        entityManager.persist(car);
+    }
+
+    public CarDto findById(Long carId) {
+        LOG.info("findById");
+
+        Car car = entityManager.find(Car.class, carId);
+
+        return car == null ? null : copyCarToDto(car);
+    }
+
+    public void updateCar(Long carId, String licensePlate, String parkingSpot, Long userId) {
+        LOG.info("updateCar");
+
+        Car car = entityManager.find(Car.class, carId);
+        car.setLicensePlate(licensePlate);
+        car.setParkingSpot(parkingSpot);
+
+        User oldOwner = car.getOwner();
+        oldOwner.getCars().remove(car);
+
+        User user = entityManager.find(User.class, userId);
+        user.getCars().add(car);
+        car.setOwner(user);
+    }
+
+    public void deleteCarsByIds(Collection<Long> carIds) {
+        LOG.info("deleteCarsByIds");
+
+        for (Long carId : carIds) {
+            Car car = entityManager.find(Car.class, carId);
+
+            if (car != null) {
+                car.getOwner().getCars().remove(car);
+                entityManager.remove(car);
+            }
+        }
     }
 }

@@ -17,7 +17,7 @@ public class User {
         return id;
     }
 
-    @OneToMany(mappedBy = "owner", orphanRemoval = true)
+    @OneToMany(mappedBy = "owner")
     private List<Car> cars = new ArrayList<>();
 
     @Column(name = "password")

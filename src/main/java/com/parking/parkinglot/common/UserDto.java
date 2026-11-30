@@ -3,10 +3,10 @@ package com.parking.parkinglot.common;
 public class UserDto {
 
     Long id;
-    String username;
     String email;
+    String username;
 
-    public UserDto(Long id,String email, String username) {
+    public UserDto(Long id, String username, String email) {
         this.email = email;
         this.username = username;
         this.id = id;

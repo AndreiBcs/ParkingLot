@@ -7,10 +7,10 @@
         <c:forEach var="user" items="${users}">
             <div class="row">
                 <div class="col">
-                        ${user.email}
+                        ${user.username}
                 </div>
                 <div class="col">
-                        ${user.username}
+                        ${user.email}
                 </div>
             </div>
         </c:forEach>
