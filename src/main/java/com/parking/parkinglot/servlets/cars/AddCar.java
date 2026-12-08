@@ -1,4 +1,4 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.cars;
 
 import com.parking.parkinglot.common.UserDto;
 import com.parking.parkinglot.ejb.CarsBean;
@@ -30,7 +30,7 @@ public class AddCar extends HttpServlet {
             ServletException, IOException {
         List<UserDto> users = usersBean.findAllUsers();
         req.setAttribute("users", users);
-        req.getRequestDispatcher("/WEB-INF/pages/addCar.jsp").forward(req,resp);
+        req.getRequestDispatcher("/WEB-INF/pages/cars/addCar.jsp").forward(req,resp);
     }
 
     @Override
