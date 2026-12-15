@@ -26,7 +26,7 @@ public class Cars extends HttpServlet {
             throws ServletException, IOException {
         List<CarDto> cars = carsBean.findAllCars();
         request.setAttribute("cars", cars);
-        request.setAttribute("numberOfFreeParkingSpots", 10);
+        request.setAttribute("numberOfFreeParkingSpots", 10 - cars.size());
         request.getRequestDispatcher("/WEB-INF/pages/cars/cars.jsp").forward(request,response);
     }
 

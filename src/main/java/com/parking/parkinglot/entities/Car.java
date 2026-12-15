@@ -1,6 +1,7 @@
 package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "cars")
@@ -10,12 +11,17 @@ public class Car {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "parking_spot")
+    @NotBlank
+    @Size(min = 3, max = 100)
+    @Column(name = "parking_spot", nullable = false, unique = true, length = 100)
     private String parkingSpot;
 
-    @Column(name = "license_plate")
+    @NotBlank
+    @Size(min = 3, max = 100)
+    @Column(name = "license_plate", nullable = false, unique = true, length = 100)
     private String licensePlate;
 
+    @NotNull
     @ManyToOne(optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;

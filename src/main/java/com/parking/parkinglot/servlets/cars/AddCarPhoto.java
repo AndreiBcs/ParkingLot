@@ -15,7 +15,7 @@ import java.io.IOException;
 
 @MultipartConfig
 @WebServlet(name = "AddCarPhoto", value = "/AddCarPhoto")
-public class AddCarPhoto extends HttpServlet {
+public class  AddCarPhoto extends HttpServlet {
 
     @Inject
     CarsBean carsBean;

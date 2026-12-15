@@ -1,6 +1,7 @@
 package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "carphotos")
@@ -11,17 +12,23 @@ public class CarPhoto {
     private Long id;
 
     @Basic
+    @NotBlank
+    @Size(max = 255)
     @Column(name = "filename", nullable = false, length = 255)
     private String filename;
 
     @Basic
+    @NotBlank
+    @Size(max = 100)
     @Column(name = "file_type", nullable = false, length = 100)
     private String fileType;
 
+    @NotEmpty
     @Lob
     @Column(name = "file_content", nullable = false)
     private byte[] fileContent;
 
+    @NotNull
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "car_id", nullable = false, unique = true)
     private Car car;

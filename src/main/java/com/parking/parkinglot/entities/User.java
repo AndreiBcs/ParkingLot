@@ -1,6 +1,7 @@
 package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +21,20 @@ public class User {
     @OneToMany(mappedBy = "owner")
     private List<Car> cars = new ArrayList<>();
 
-    @Column(name = "password")
+    @NotBlank
+    @Size(min = 64, max = 64)
+    @Column(name = "password", nullable = false, length = 64)
     private String password;
 
-    @Column(name = "email")
+    @NotBlank
+    @Email
+    @Size(max = 100)
+    @Column(name = "email", nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(name = "username")
+    @NotBlank
+    @Size(max = 100)
+    @Column(name = "username", nullable = false, unique = true, length = 100)
     private String username;
 
     public List<Car> getCars() {

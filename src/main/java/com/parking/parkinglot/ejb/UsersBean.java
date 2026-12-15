@@ -10,6 +10,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 
+import jakarta.validation.constraints.NotBlank;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -57,7 +59,7 @@ public class UsersBean {
     public void createUser(
             String username,
             String email,
-            String password,
+            @NotBlank String password,
             Collection<String> groups) {
         LOG.info("createUser");
 
@@ -68,6 +70,38 @@ public class UsersBean {
         entityManager.persist(newUser);
         assignGroupsToUser(username, groups);
     }
+
+    public UserDto findById(Long id) {
+        User user = entityManager.find(User.class, id);
+        return user == null ? null : new UserDto(id, user.getUsername(), user.getEmail());
+    }
+
+    public List<String> findGroups(String username) {
+        return entityManager.createQuery(
+                "SELECT g.userGroup FROM UserGroup g WHERE g.username = :username", String.class)
+                .setParameter("username", username)
+                .getResultList();
+    }
+
+    public boolean updateUser(Long id, String username, String email, String password,
+                              Collection<String> groups) {
+        User user = entityManager.find(User.class, id);
+        if (user == null) {
+            return false;
+        }
+
+        entityManager.createQuery("DELETE FROM UserGroup g WHERE g.username = :username")
+                .setParameter("username", user.getUsername())
+                .executeUpdate();
+        user.setUsername(username);
+        user.setEmail(email);
+        if (password != null && !password.isEmpty()) {
+            user.setPassword(passwordBean.convertToSha256(password));
+        }
+        assignGroupsToUser(username, groups);
+        return true;
+    }
+
     private void assignGroupsToUser(
             String username,
             Collection<String> groups) {
